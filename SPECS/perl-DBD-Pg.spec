@@ -1,12 +1,35 @@
 Name:           perl-DBD-Pg
 Summary:        A PostgreSQL interface for perl
 Version:        3.7.4
-Release:        3%{?dist}
+Release:        4%{?dist}
 # Pg.pm, README:    Points to directory which contains GPLv2+ and Artistic
 # other files:      Same as Perl (GPL+ or Artistic)
 License:        GPLv2+ or Artistic
 Group:          Development/Libraries
 Source0:        http://search.cpan.org/CPAN/authors/id/T/TU/TURNSTEP/DBD-Pg-%{version}.tar.gz 
+# Adapt to changes in libpq 12, bug #1770235, in upstream 3.8.0
+Patch0:         DBD-Pg-3.7.4-Fix-ping-error-detection-on-PostgreSQL-12.patch
+# 1/2 Adapt tests to removal of client_min_messages='FATAL' in PostgreSQL 12,
+# bug #1770235, CPAN RT#128529, in upstream 3.8.0
+Patch1:         DBD-Pg-3.7.4-Fix-client_min_messages-FATAL-test-on-upcoming-Postg.patch
+# 1/2 Do not use pg_attrdef.adsrc column in last_insert_id() that was removed in
+# PostgreSQL 12, bug #1770235, in upstream 3.8.0
+Patch2:         DBD-Pg-3.7.4-Inline-no-longer-conditional-catalog-query-fragments.patch
+# 2/2 Do not use pg_attrdef.adsrc column in last_insert_id() that was removed in
+# PostgreSQL 12, bug #1770235, in upstream 3.8.0
+Patch3:         DBD-Pg-3.7.4-Remove-usage-of-deprecated-pg_attrdef.adsrc-column.patch
+# Adapt tests to changes in pg_ctl 12 output, bug #1770235, CPAN RT#128966,
+# in upstream 3.8.0
+Patch4:         DBD-Pg-3.7.4-Fix-test-to-allow-for-changed-message-of-pg_ctl-outp.patch
+# Do not use pg_constraint.consrc column in column_info() that was removed in
+# PostgreSQL 12, bug #1770235, in upstream 3.8.0
+Patch5:         DBD-Pg-3.7.4-Remove-usage-of-deprecated-pg_constraint.consrc-colu.patch
+# Adapt tests to removal of WITH OIDS in PostgreSQL 12, bug #1770235,
+# in upstream 3.8.0
+Patch6:         DBD-Pg-3.7.4-Adjust-tests-for-removal-of-WITH-OIDS-in-PostgreSQL-.patch
+# 2/2 Adapt tests to removal of client_min_messages='FATAL' in PostgreSQL 12,
+# bug #1770235, CPAN RT#128529, in upstream 3.8.0
+Patch7:         DBD-Pg-3.7.4-Don-t-try-to-silence-ERRORs-in-test.patch
 URL:            http://search.cpan.org/dist/DBD-Pg/
 
 BuildRequires:  findutils
@@ -60,6 +83,14 @@ to PostgreSQL databases.
 
 %prep
 %setup -q -n DBD-Pg-%{version}
+%patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
 
 %build
 perl Makefile.PL INSTALLDIRS=vendor OPTIMIZE="$RPM_OPT_FLAGS" NO_PACKLIST=1
@@ -86,6 +117,10 @@ make test
 %{_mandir}/man3/*.3*
 
 %changelog
+* Fri Nov 08 2019 Petr Pisar <ppisar@redhat.com> - 3.7.4-4
+- Adapt to changes in libpq 12 (bug #1770235)
+- Adapt to changes in PostgreSQL 12 (bug #1770235)
+
 * Fri Mar 29 2019 Jitka Plesnikova <jplesnik@redhat.com> - 3.7.4-3
 - Rebuild with enable hardening (bug #1636329)
 
