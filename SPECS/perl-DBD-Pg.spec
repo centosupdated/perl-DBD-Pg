@@ -1,11 +1,12 @@
 Name:           perl-DBD-Pg
 Summary:        A PostgreSQL interface for perl
 Version:        2.19.3
-Release:        4%{?dist}
+Release:        5%{?dist}
 License:        GPLv2+ or Artistic
 Group:          Development/Libraries
 Source0:        http://search.cpan.org/CPAN/authors/id/T/TU/TURNSTEP/DBD-Pg-%{version}.tar.gz 
 URL:            http://search.cpan.org/dist/DBD-Pg/
+Patch0:         DBD-Pg-3.6.0-Always-clear-out-libpq-results-before-reassigning-fi.patch
 
 BuildRequires:  perl(Carp)
 BuildRequires:  perl(constant)
@@ -54,6 +55,7 @@ to PostgreSQL databases.
 
 %prep
 %setup -q -n DBD-Pg-%{version}
+%patch0 -p1
 # Move testme.tmp.pl into tests sub-package
 mv testme.tmp.pl t/
 sed -i -e '/^testme.tmp.pl$/ s/^/t\//' MANIFEST
@@ -87,6 +89,9 @@ make test
 
 
 %changelog
+* Thu Nov 04 2021 Jitka Plesnikova <jplesnik@redhat.com> - 2.19.3-5
+- Always clear out libpq results before reassigning (rhbz #2020111)
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.19.3-4
 - Mass rebuild 2014-01-24
 
